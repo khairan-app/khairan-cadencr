@@ -4,9 +4,9 @@ import { StenoError } from "./steno";
 
 describe("errorText", () => {
   it("maps_missing_and_outdated_to_translated_titles", () => {
-    expect(errorText("fr", new StenoError({ kind: "missing" }))).toBe("Sténo est introuvable");
-    expect(errorText("en", new StenoError({ kind: "missing" }))).toBe("Sténo was not found");
-    expect(errorText("en", new StenoError({ kind: "outdated" }))).toBe("Update Sténo");
+    expect(errorText("fr", new StenoError({ kind: "missing" }))).toBe("Khairan est introuvable");
+    expect(errorText("en", new StenoError({ kind: "missing" }))).toBe("Khairan was not found");
+    expect(errorText("en", new StenoError({ kind: "outdated" }))).toBe("Update Khairan");
   });
 
   it("uses_the_message_otherwise", () => {

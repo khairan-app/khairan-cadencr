@@ -5,11 +5,11 @@ export const STRINGS = {
   "Écoute en cours": "Listening",
   "Pas d'écoute": "Not listening",
   "Titre de la réunion": "Meeting title",
-  "Projet Sténo": "Sténo project",
+  "Projet Khairan": "Khairan project",
   "Aucun projet": "No project",
   "Démarrer": "Start",
   "Arrêter": "Stop",
-  "Ouvrez Sténo pour démarrer l'écoute": "Open Sténo to start listening",
+  "Ouvrez Khairan pour démarrer l'écoute": "Open Khairan to start listening",
   "Rechercher…": "Search…",
   "compte rendu": "summary",
   "Aucune réunion": "No meetings",
@@ -25,14 +25,14 @@ export const STRINGS = {
   "Aller plus loin avec l'agent": "Go further with the agent",
   "Copiez cette demande (⌘C ou Ctrl+C) et collez-la dans la conversation.":
     "Copy this request (⌘C or Ctrl+C) and paste it in the conversation.",
-  "Si l'agent ne connaît pas Sténo : `steno skill install` dans un terminal.":
-    "If the agent does not know Sténo: `steno skill install` in a terminal.",
-  "Sténo est introuvable": "Sténo was not found",
-  "Installez Sténo, puis ajoutez `~/.local/bin` à votre PATH et redémarrez CadencR.":
-    "Install Sténo, then add `~/.local/bin` to your PATH and restart CadencR.",
-  "Mettez Sténo à jour": "Update Sténo",
-  "Cet onglet a besoin d'une version plus récente de Sténo.":
-    "This tab needs a newer version of Sténo.",
+  "Si l'agent ne connaît pas Khairan : `khairan skill install` dans un terminal.":
+    "If the agent does not know Khairan: `khairan skill install` in a terminal.",
+  "Khairan est introuvable": "Khairan was not found",
+  "Installez Khairan, puis ajoutez `~/.local/bin` à votre PATH et redémarrez CadencR.":
+    "Install Khairan, then add `~/.local/bin` to your PATH and restart CadencR.",
+  "Mettez Khairan à jour": "Update Khairan",
+  "Cet onglet a besoin d'une version plus récente de Khairan.":
+    "This tab needs a newer version of Khairan.",
   "Réessayer": "Retry",
   "Instructions d'installation": "Installation instructions",
   "Chargement…": "Loading…",

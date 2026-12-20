@@ -33,7 +33,8 @@ export interface Steno {
   call<T>(tool: string, args?: Record<string, unknown>): Promise<T>;
 }
 
-const PROGRAM = "steno";
+const PROGRAMS = ["khairan", "steno"] as const;
+type Program = (typeof PROGRAMS)[number];
 const READ_TIMEOUT_MS = 20_000;
 const LISTEN_TIMEOUT_MS = 30_000;
 
@@ -41,6 +42,7 @@ export function createSteno(client: ExecLike, opts: { maxConcurrent?: number } =
   const max = opts.maxConcurrent ?? 3;
   let running = 0;
   const waiting: (() => void)[] = [];
+  let resolved: Program | null = null;
 
   async function acquire(): Promise<void> {
     if (running < max) {
@@ -56,24 +58,42 @@ export function createSteno(client: ExecLike, opts: { maxConcurrent?: number } =
     else running--;
   }
 
+  async function runOne(program: Program, args: string[], timeoutMs: number): Promise<string> {
+    const out = await client.exec.run(program, args, { timeoutMs });
+    if (out.exitCode !== 0 || !out.success) {
+      throw new StenoError(classify(program, out.exitCode, out.stderr));
+    }
+    return out.stdout;
+  }
+
   async function run(args: string[], timeoutMs: number): Promise<string> {
     await acquire();
     try {
-      const out = await client.exec.run(PROGRAM, args, { timeoutMs });
-      if (out.exitCode !== 0 || !out.success) {
-        throw new StenoError(classify(out.exitCode, out.stderr));
+      const order: Program[] = resolved
+        ? [resolved, ...PROGRAMS.filter((p) => p !== resolved)]
+        : [...PROGRAMS];
+      for (const program of order) {
+        try {
+          const stdout = await runOne(program, args, timeoutMs);
+          resolved = program;
+          return stdout;
+        } catch (e) {
+          if (e instanceof StenoError) {
+            // The binary ran and answered with an application error: stick to it.
+            resolved = program;
+            throw e;
+          }
+          if (e instanceof CadencrError) {
+            if (e.code === "PLUGIN_EXEC_NOT_FOUND") {
+              if (resolved === program) resolved = null;
+              continue;
+            }
+            throw new StenoError({ kind: "host", code: e.code, message: e.message });
+          }
+          throw e;
+        }
       }
-      return out.stdout;
-    } catch (e) {
-      if (e instanceof StenoError) throw e;
-      if (e instanceof CadencrError) {
-        throw new StenoError(
-          e.code === "PLUGIN_EXEC_NOT_FOUND"
-            ? { kind: "missing" }
-            : { kind: "host", code: e.code, message: e.message },
-        );
-      }
-      throw e;
+      throw new StenoError({ kind: "missing" });
     } finally {
       release();
     }
@@ -83,7 +103,7 @@ export function createSteno(client: ExecLike, opts: { maxConcurrent?: number } =
     try {
       return JSON.parse(stdout.trim()) as T;
     } catch {
-      throw new StenoError({ kind: "failed", message: "steno did not print JSON" });
+      throw new StenoError({ kind: "failed", message: `${resolved ?? PROGRAMS[0]} did not print JSON` });
     }
   }
 
@@ -109,9 +129,9 @@ export function createSteno(client: ExecLike, opts: { maxConcurrent?: number } =
   };
 }
 
-function classify(exitCode: number | null, stderr: string): StenoFailure {
-  // clap exits with status 2 on a usage error: an older steno without the subcommand.
+function classify(program: Program, exitCode: number | null, stderr: string): StenoFailure {
+  // clap exits with status 2 on a usage error: an older CLI without the subcommand.
   if (exitCode === 2 && /unrecognized subcommand|unexpected argument/.test(stderr)) return { kind: "outdated" };
   const message = stderr.trim().replace(/^(Erreur|Error)\s*:\s*/, "");
-  return { kind: "failed", message: message !== "" ? message : `steno ended with status ${exitCode ?? "signal"}` };
+  return { kind: "failed", message: message !== "" ? message : `${program} ended with status ${exitCode ?? "signal"}` };
 }

@@ -2,7 +2,7 @@ import { connect, CadencrError } from "@cadencr/tab-sdk";
 import { createTestHost, type TestHostOptions } from "@cadencr/tab-sdk/testing";
 
 export type Reply = { exitCode: number; stdout?: string; stderr?: string };
-export type Route = (args: string[]) => Reply | Error | Promise<Reply | Error>;
+export type Route = (args: string[], program: string) => Reply | Error | Promise<Reply | Error>;
 
 /** Route key: the first two arguments joined by a space, or `mcp call <tool>`. */
 export function routeKey(args: string[]): string {
@@ -14,19 +14,28 @@ export function routeKey(args: string[]): string {
  * (or throwing) an Error makes the exec reject; a CadencrError keeps its code.
  * An unrouted call answers exit 127 and names the route on stderr.
  */
-export async function fakeSteno(routes: Record<string, Route>, opts?: TestHostOptions) {
+export async function fakeSteno(
+  routes: Record<string, Route>,
+  opts?: TestHostOptions & { availablePrograms?: string[] },
+) {
   const host = createTestHost(opts);
   const client = await connect({ transport: host.transport });
   const calls: string[][] = [];
-  host.handle("exec.run", async ({ args }) => {
+  const programs: string[] = [];
+  const available = opts?.availablePrograms ? new Set(opts.availablePrograms) : null;
+  host.handle("exec.run", async ({ program, args }) => {
     const argv = args ?? [];
+    programs.push(program);
+    if (available && !available.has(program)) {
+      throw new CadencrError("PLUGIN_EXEC_NOT_FOUND", `${program} not found`);
+    }
     calls.push(argv);
     const key = routeKey(argv);
     const route = routes[key];
     if (!route) {
       return { exitCode: 127, success: false, stdout: "", stderr: `no fake route: ${key}`, durationMs: 0 };
     }
-    const reply = await route(argv);
+    const reply = await route(argv, program);
     if (reply instanceof Error) {
       throw reply instanceof CadencrError ? reply : new CadencrError("INTERNAL", reply.message);
     }
@@ -38,5 +47,5 @@ export async function fakeSteno(routes: Record<string, Route>, opts?: TestHostOp
       durationMs: 1,
     };
   });
-  return { host, client, calls };
+  return { host, client, calls, programs };
 }

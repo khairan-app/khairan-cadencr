@@ -50,18 +50,18 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("missing_steno_notice", async () => {
-    await setup({ "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "steno not found") });
-    await screen.findByText("Sténo est introuvable");
+  it("missing_khairan_notice", async () => {
+    await setup({ "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "khairan not found") });
+    await screen.findByText("Khairan est introuvable");
     expect(screen.getByText(/~\/\.local\/bin/)).toBeTruthy();
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(screen.queryByRole("button", { name: "Démarrer" })).toBeNull();
   });
 
-  it("outdated_steno_notice", async () => {
+  it("outdated_khairan_notice", async () => {
     await setup({ "listen status": () => ({ exitCode: 2, stderr: "error: unrecognized subcommand 'listen'" }) });
-    await screen.findByText("Mettez Sténo à jour");
-    expect(screen.getByText("Cet onglet a besoin d'une version plus récente de Sténo.")).toBeTruthy();
+    await screen.findByText("Mettez Khairan à jour");
+    expect(screen.getByText("Cet onglet a besoin d'une version plus récente de Khairan.")).toBeTruthy();
     expect(screen.queryByText(TITLE)).toBeNull();
   });
 
@@ -69,14 +69,14 @@ describe("App", () => {
     let fail = true;
     const { calls } = await setup({
       "listen status": () =>
-        fail ? new CadencrError("PLUGIN_EXEC_NOT_FOUND", "steno not found") : json({ listening: false, app_running: true }),
+        fail ? new CadencrError("PLUGIN_EXEC_NOT_FOUND", "khairan not found") : json({ listening: false, app_running: true }),
     });
-    await screen.findByText("Sténo est introuvable");
+    await screen.findByText("Khairan est introuvable");
     fail = false;
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     await screen.findByRole("button", { name: "Démarrer" });
     await screen.findByText(TITLE);
-    expect(screen.queryByText("Sténo est introuvable")).toBeNull();
+    expect(screen.queryByText("Khairan est introuvable")).toBeNull();
     expect(calls.filter((c) => c[0] === "listen" && c[1] === "status").length).toBeGreaterThanOrEqual(2);
   });
 
@@ -105,12 +105,12 @@ describe("App", () => {
   });
 
   it("install_link_opens_the_url_through_the_host", async () => {
-    const f = await setup({ "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "steno not found") });
+    const f = await setup({ "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "khairan not found") });
     f.host.handle("ui.openExternal", () => null);
     fireEvent.click(await screen.findByRole("button", { name: "Instructions d'installation" }));
     await waitFor(() =>
       expect(f.host.requests.find((r) => r.method === "ui.openExternal")?.params).toEqual({
-        url: "https://github.com/GetSteno/Steno#installation",
+        url: "https://github.com/khairan-app/khairan#installation",
       }),
     );
   });

@@ -70,18 +70,18 @@ export function ListeningBar({ steno, client, lang }: { steno: Steno; client: Ba
         ) : (
           <>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="steno-title">{t(lang, "Titre de la réunion")}</Label>
+              <Label htmlFor="khairan-title">{t(lang, "Titre de la réunion")}</Label>
               <Input
-                id="steno-title"
+                id="khairan-title"
                 value={title}
                 placeholder={featureName}
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="steno-project">{t(lang, "Projet Sténo")}</Label>
+              <Label htmlFor="khairan-project">{t(lang, "Projet Khairan")}</Label>
               <select
-                id="steno-project"
+                id="khairan-project"
                 className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
                 value={projectId === null ? "" : String(projectId)}
                 onChange={(e) => choose(e.target.value)}
@@ -101,7 +101,7 @@ export function ListeningBar({ steno, client, lang }: { steno: Steno; client: Ba
         )}
       </div>
       {appClosed && !listening ? (
-        <p className="text-sm text-muted-foreground">{t(lang, "Ouvrez Sténo pour démarrer l'écoute")}</p>
+        <p className="text-sm text-muted-foreground">{t(lang, "Ouvrez Khairan pour démarrer l'écoute")}</p>
       ) : null}
       {message ? <p role="status" className="text-sm text-destructive">{message}</p> : null}
     </div>

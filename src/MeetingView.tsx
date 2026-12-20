@@ -214,7 +214,7 @@ export function MeetingView({ steno, lang, id, onBack }: Props) {
           {t(lang, "Copiez cette demande (⌘C ou Ctrl+C) et collez-la dans la conversation.")}
         </p>
         <p className="text-xs text-muted-foreground">
-          {richText(t(lang, "Si l'agent ne connaît pas Sténo : `steno skill install` dans un terminal."))}
+          {richText(t(lang, "Si l'agent ne connaît pas Khairan : `khairan skill install` dans un terminal."))}
         </p>
       </section>
     </div>

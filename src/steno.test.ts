@@ -11,8 +11,8 @@ const open: { close(): void }[] = [];
 afterEach(() => {
   while (open.length) open.pop()?.close();
 });
-async function setup(routes: Parameters<typeof fakeSteno>[0]) {
-  const f = await fakeSteno(routes);
+async function setup(routes: Parameters<typeof fakeSteno>[0], opts?: Parameters<typeof fakeSteno>[1]) {
+  const f = await fakeSteno(routes, opts);
   open.push(f.client, f.host);
   return { ...f, steno: createSteno(f.client) };
 }
@@ -106,17 +106,47 @@ describe("steno command layer", () => {
 
   it("empty_stderr_gets_a_fallback_message", async () => {
     const a = await setup({ "listen status": () => ({ exitCode: 3 }) });
-    expect(await failureOf(a.steno.listenStatus())).toEqual({ kind: "failed", message: "steno ended with status 3" });
+    expect(await failureOf(a.steno.listenStatus())).toEqual({ kind: "failed", message: "khairan ended with status 3" });
     const b = await setup({});
     b.host.handle("exec.run", () => ({ exitCode: null, success: false, stdout: "", stderr: "", durationMs: 1 }));
-    expect(await failureOf(b.steno.listenStatus())).toEqual({ kind: "failed", message: "steno ended with status signal" });
+    expect(await failureOf(b.steno.listenStatus())).toEqual({ kind: "failed", message: "khairan ended with status signal" });
   });
 
-  it("missing_steno_is_recognized", async () => {
-    const { steno } = await setup({
-      "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "steno not found"),
+  it("missing_when_neither_khairan_nor_steno_is_found", async () => {
+    const { steno, programs } = await setup({
+      "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "not found"),
     });
     expect(await failureOf(steno.listenStatus())).toEqual({ kind: "missing" });
+    expect(programs).toEqual(["khairan", "steno"]);
+  });
+
+  it("falls_back_to_steno_when_khairan_is_missing_and_remembers_it", async () => {
+    const { steno, programs } = await setup(
+      { "listen status": () => ({ exitCode: 0, stdout: fixture("listen-status") }) },
+      { availablePrograms: ["steno"] },
+    );
+    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
+    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
+    expect(programs).toEqual(["khairan", "steno", "steno"]);
+  });
+
+  it("prefers_khairan_when_present_without_calling_steno", async () => {
+    const { steno, programs } = await setup(
+      { "listen status": () => ({ exitCode: 0, stdout: fixture("listen-status") }) },
+      { availablePrograms: ["khairan", "steno"] },
+    );
+    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
+    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
+    expect(programs).toEqual(["khairan", "khairan"]);
+  });
+
+  it("does_not_fall_back_to_steno_when_khairan_fails_with_application_error", async () => {
+    const { steno, programs } = await setup(
+      { "listen status": () => ({ exitCode: 2, stderr: "error: unrecognized subcommand 'listen'" }) },
+      { availablePrograms: ["khairan", "steno"] },
+    );
+    expect(await failureOf(steno.listenStatus())).toEqual({ kind: "outdated" });
+    expect(programs).toEqual(["khairan"]);
   });
 
   it("other_host_errors_keep_their_code", async () => {
