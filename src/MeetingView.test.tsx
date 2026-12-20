@@ -110,7 +110,7 @@ describe("MeetingView", () => {
     fireEvent.focus(box);
     expect(select).toHaveBeenCalled();
     expect(screen.getByText("Copiez cette demande (⌘C ou Ctrl+C) et collez-la dans la conversation.")).toBeTruthy();
-    expect(screen.getByText(/steno skill install/)).toBeTruthy();
+    expect(screen.getByText(/khairan skill install/)).toBeTruthy();
   });
 
   it("missing_meeting_shows_error", async () => {

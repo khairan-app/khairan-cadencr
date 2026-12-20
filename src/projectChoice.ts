@@ -1,6 +1,6 @@
 import type { Project } from "./types";
 
-export const PROJECT_KEY = "stenoProjectId";
+export const PROJECT_KEY = "khairanProjectId";
 
 /** The saved project id, only when that project is still listed. */
 export function rememberedProject(projects: Project[], saved: number | null): number | null {

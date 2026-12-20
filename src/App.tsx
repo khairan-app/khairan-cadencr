@@ -8,7 +8,7 @@ import { MeetingView } from "./MeetingView";
 import { Notice, type NoticeKind } from "./Notice";
 import { createSteno, StenoError } from "./steno";
 
-const INSTALL_URL = "https://github.com/GetSteno/Steno#installation";
+const INSTALL_URL = "https://github.com/khairan-app/khairan#installation";
 
 type Client = Parameters<typeof createSteno>[0] &
   Parameters<typeof ListeningBar>[0]["client"] &

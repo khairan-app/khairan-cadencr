@@ -11,13 +11,13 @@ interface Props {
   onInstall: () => void;
 }
 
-/** Shown instead of the screens when `steno` is absent or too old. */
+/** Shown instead of the screens when `khairan` (and `steno`) is absent or too old. */
 export function Notice({ kind, lang, onRetry, onInstall }: Props) {
-  const title = kind === "missing" ? "Sténo est introuvable" : "Mettez Sténo à jour";
+  const title = kind === "missing" ? "Khairan est introuvable" : "Mettez Khairan à jour";
   const body =
     kind === "missing"
-      ? "Installez Sténo, puis ajoutez `~/.local/bin` à votre PATH et redémarrez CadencR."
-      : "Cet onglet a besoin d'une version plus récente de Sténo.";
+      ? "Installez Khairan, puis ajoutez `~/.local/bin` à votre PATH et redémarrez CadencR."
+      : "Cet onglet a besoin d'une version plus récente de Khairan.";
   return (
     <div role="alert" className="flex flex-col items-start gap-3 p-4">
       <h1 className="text-base font-semibold">{t(lang, title)}</h1>

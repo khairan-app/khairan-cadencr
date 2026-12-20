@@ -38,9 +38,9 @@ afterEach(() => {
 
 describe("ListeningBar", () => {
   it("forgotten_project_falls_back_to_none", async () => {
-    const { calls, host } = await setup({ "listen start": () => ({ exitCode: 0 }) }, { storage: { stenoProjectId: 7 } });
+    const { calls, host } = await setup({ "listen start": () => ({ exitCode: 0 }) }, { storage: { khairanProjectId: 7 } });
     await screen.findByRole("option", { name: "Tarifs 2027" });
-    const select = screen.getByLabelText("Projet Sténo") as HTMLSelectElement;
+    const select = screen.getByLabelText("Projet Khairan") as HTMLSelectElement;
     expect(select.selectedOptions[0]?.textContent).toBe("Aucun projet");
     fireEvent.click(screen.getByRole("button", { name: "Démarrer" }));
     await waitFor(() => expect(count(calls, "listen", "start")).toBe(1));
@@ -49,12 +49,12 @@ describe("ListeningBar", () => {
   });
 
   it("remembered_project_is_proposed_and_saved", async () => {
-    const { host } = await setup({}, { storage: { stenoProjectId: 1 } });
+    const { host } = await setup({}, { storage: { khairanProjectId: 1 } });
     await screen.findByRole("option", { name: "Tarifs 2027" });
-    const select = screen.getByLabelText("Projet Sténo") as HTMLSelectElement;
+    const select = screen.getByLabelText("Projet Khairan") as HTMLSelectElement;
     await waitFor(() => expect(select.selectedOptions[0]?.textContent).toBe("Atlas"));
     fireEvent.change(select, { target: { value: "2" } });
-    await waitFor(() => expect(host.storage.get("stenoProjectId")).toBe(2));
+    await waitFor(() => expect(host.storage.get("khairanProjectId")).toBe(2));
   });
 
   it("title_placeholder_is_feature_name", async () => {
@@ -89,7 +89,7 @@ describe("ListeningBar", () => {
 
   it("app_closed_disables_start", async () => {
     await setup({ "listen status": status(false, false) });
-    await screen.findByText("Ouvrez Sténo pour démarrer l'écoute");
+    await screen.findByText("Ouvrez Khairan pour démarrer l'écoute");
     expect((screen.getByRole("button", { name: "Démarrer" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -225,6 +225,6 @@ describe("ListeningBar", () => {
     await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(button);
     const msg = await screen.findByRole("status");
-    expect(msg.textContent).toBe("Mettez Sténo à jour");
+    expect(msg.textContent).toBe("Mettez Khairan à jour");
   });
 });
