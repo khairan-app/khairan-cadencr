@@ -35,5 +35,20 @@ jobs:
           echo "$CADENCR_SHA256  $RUNNER_TEMP/bin/cadencr" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/bin/cadencr"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Validate the tab
-        run: cadencr plugin validate "$(sh scripts/stage.sh "$RUNNER_TEMP/stage")" --kind tab
+      - name: Validate and pack the tab
+        run: |
+          stage="$(sh scripts/stage.sh "$RUNNER_TEMP/stage")"
+          cadencr plugin validate "$stage" --kind tab
+          cadencr registry pack-tab --directory "$stage" --output "$RUNNER_TEMP/tab.tar.gz"
+      - name: Check the package has the licenses and the documentation
+        run: |
+          mkdir "$RUNNER_TEMP/package"
+          tar -xzf "$RUNNER_TEMP/tab.tar.gz" -C "$RUNNER_TEMP/package"
+          for file in LICENSE README.md README.fr.md; do
+            cmp "$file" "$RUNNER_TEMP/package/dist/$file"
+          done
+          cd "$RUNNER_TEMP/package/dist/licenses"
+          grep -q '^## react - ' npm.md
+          grep -q 'SIL OPEN FONT LICENSE' tab-kit.txt
+          test -s tailwindcss.txt
+          test -s vite.md

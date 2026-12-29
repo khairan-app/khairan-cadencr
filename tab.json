@@ -3,7 +3,7 @@
   "kind": "tab",
   "id": "khairan",
   "name": "Khairan",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "api_version": 1,
   "entry": "dist/index.html",
   "description": "Browse, search and read your Khairan meetings, start or stop listening, and copy a ready-made request for your agent.",
