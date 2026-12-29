@@ -2,6 +2,8 @@
 # Copies what CadencR installs (tab.json, icon.svg, dist/) into <dir>/<tab id> and prints that
 # folder. CadencR requires a tab's folder to be named after its id, which the repository's own
 # folder is not. Run `npm run build` first.
+# The registry wants the license and the documentation in the package, and `registry pack-tab`
+# refuses any other file next to tab.json, so they go into dist/.
 set -eu
 
 out="${1:?usage: scripts/stage.sh <dir>}"
@@ -16,4 +18,5 @@ rm -rf "$stage"
 mkdir -p "$stage"
 cp tab.json icon.svg "$stage/"
 cp -R dist "$stage/dist"
+cp LICENSE README.md README.fr.md "$stage/dist/"
 echo "$stage"
