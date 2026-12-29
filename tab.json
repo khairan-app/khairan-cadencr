@@ -3,7 +3,7 @@
   "kind": "tab",
   "id": "khairan",
   "name": "Khairan",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "api_version": 1,
   "entry": "dist/index.html",
   "description": "Browse, search and read your Khairan meetings, start or stop listening, and copy a ready-made request for your agent.",
@@ -14,10 +14,6 @@
     {
       "program": "khairan",
       "reasoning": "Reads your Khairan meetings (summaries, transcripts, projects) and starts or stops listening when you click Start or Stop. Runs only the local khairan command, which keeps confidential meetings out."
-    },
-    {
-      "program": "steno",
-      "reasoning": "Fallback for earlier Sténo 1.1.2+ installations when the khairan command is not installed yet. Runs the same local read-only and listening commands."
     }
   ]
 }

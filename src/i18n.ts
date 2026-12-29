@@ -28,8 +28,8 @@ export const STRINGS = {
   "Si l'agent ne connaît pas Khairan : `khairan skill install` dans un terminal.":
     "If the agent does not know Khairan: `khairan skill install` in a terminal.",
   "Khairan est introuvable": "Khairan was not found",
-  "Installez Khairan, puis ajoutez `~/.local/bin` à votre PATH et redémarrez CadencR.":
-    "Install Khairan, then add `~/.local/bin` to your PATH and restart CadencR.",
+  "Installez Khairan 2.0 ou plus récent. S'il est déjà installé, cliquez sur « Rendre disponible » dans ses Réglages → Agent IA et vérifiez que `~/.local/bin` est dans votre PATH. Redémarrez ensuite CadencR.":
+    "Install Khairan 2.0 or later. If it is already installed, click “Make available” in its Settings → AI agent and check that `~/.local/bin` is in your PATH. Then restart CadencR.",
   "Mettez Khairan à jour": "Update Khairan",
   "Cet onglet a besoin d'une version plus récente de Khairan.":
     "This tab needs a newer version of Khairan.",
