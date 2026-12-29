@@ -112,41 +112,19 @@ describe("steno command layer", () => {
     expect(await failureOf(b.steno.listenStatus())).toEqual({ kind: "failed", message: "khairan ended with status signal" });
   });
 
-  it("missing_when_neither_khairan_nor_steno_is_found", async () => {
-    const { steno, programs } = await setup({
-      "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "not found"),
-    });
-    expect(await failureOf(steno.listenStatus())).toEqual({ kind: "missing" });
-    expect(programs).toEqual(["khairan", "steno"]);
-  });
-
-  it("falls_back_to_steno_when_khairan_is_missing_and_remembers_it", async () => {
+  it("missing_when_khairan_is_not_found_and_never_runs_a_former_steno", async () => {
+    // Khairan's .dmg leaves Sténo 1.x's `steno` in place: it no longer finds the user's meetings.
     const { steno, programs } = await setup(
       { "listen status": () => ({ exitCode: 0, stdout: fixture("listen-status") }) },
       { availablePrograms: ["steno"] },
     );
-    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
-    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
-    expect(programs).toEqual(["khairan", "steno", "steno"]);
-  });
-
-  it("prefers_khairan_when_present_without_calling_steno", async () => {
-    const { steno, programs } = await setup(
-      { "listen status": () => ({ exitCode: 0, stdout: fixture("listen-status") }) },
-      { availablePrograms: ["khairan", "steno"] },
-    );
-    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
-    expect(await steno.listenStatus()).toEqual({ listening: false, app_running: true });
-    expect(programs).toEqual(["khairan", "khairan"]);
-  });
-
-  it("does_not_fall_back_to_steno_when_khairan_fails_with_application_error", async () => {
-    const { steno, programs } = await setup(
-      { "listen status": () => ({ exitCode: 2, stderr: "error: unrecognized subcommand 'listen'" }) },
-      { availablePrograms: ["khairan", "steno"] },
-    );
-    expect(await failureOf(steno.listenStatus())).toEqual({ kind: "outdated" });
+    expect(await failureOf(steno.listenStatus())).toEqual({ kind: "missing" });
     expect(programs).toEqual(["khairan"]);
+  });
+
+  it("tab_json_declares_khairan_only", () => {
+    const tab = JSON.parse(readFileSync(resolve(process.cwd(), "tab.json"), "utf8")) as { commands: { program: string }[] };
+    expect(tab.commands.map((c) => c.program)).toEqual(["khairan"]);
   });
 
   it("other_host_errors_keep_their_code", async () => {

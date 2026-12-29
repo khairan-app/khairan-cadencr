@@ -1,4 +1,4 @@
-/** JSON shapes printed by the `steno` command. */
+/** JSON shapes printed by the `khairan` command. */
 
 export interface ListenState {
   listening: boolean;

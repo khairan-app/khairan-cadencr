@@ -6,13 +6,13 @@ const meeting = { id: "2026-12-15-1030-point-atlas", title: "Point d'équipe Atl
 describe("handoffRequest", () => {
   it("returns the French request", () => {
     expect(handoffRequest("fr", meeting)).toBe(
-      "Avec le serveur MCP de Khairan (steno), lis le compte rendu et la transcription de la réunion « Point d'équipe Atlas » (id 2026-12-15-1030-point-atlas) et approfondis-le pour ce projet : ce qui touche le code, les questions ouvertes, les prochaines étapes.",
+      "Avec le serveur MCP « khairan », lis le compte rendu et la transcription de la réunion « Point d'équipe Atlas » (id 2026-12-15-1030-point-atlas) et approfondis-le pour ce projet : ce qui touche le code, les questions ouvertes, les prochaines étapes.",
     );
   });
 
   it("returns the English request", () => {
     expect(handoffRequest("en", meeting)).toBe(
-      'Using Khairan\'s MCP server (steno), read the summary and the transcript of the meeting "Point d\'équipe Atlas" (id 2026-12-15-1030-point-atlas) and go further on it for this project: what touches the code, the open questions, the next steps.',
+      'Using the "khairan" MCP server, read the summary and the transcript of the meeting "Point d\'équipe Atlas" (id 2026-12-15-1030-point-atlas) and go further on it for this project: what touches the code, the open questions, the next steps.',
     );
   });
 

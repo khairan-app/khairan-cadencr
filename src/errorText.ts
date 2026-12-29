@@ -1,7 +1,7 @@
 import { t, type Lang } from "./i18n";
 import { StenoError } from "./steno";
 
-/** A short, user-facing line for a failed `khairan` / `steno` call. */
+/** A short, user-facing line for a failed `khairan` call. */
 export function errorText(lang: Lang, e: unknown): string {
   if (e instanceof StenoError) {
     if (e.failure.kind === "missing") return t(lang, "Khairan est introuvable");

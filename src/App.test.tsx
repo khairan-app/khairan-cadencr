@@ -116,7 +116,7 @@ describe("App", () => {
   });
 
   it("backticked_text_is_shown_as_code", async () => {
-    await setup({ "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "steno not found") });
+    await setup({ "listen status": () => new CadencrError("PLUGIN_EXEC_NOT_FOUND", "khairan not found") });
     const code = await screen.findByText("~/.local/bin");
     expect(code.tagName).toBe("CODE");
     expect(document.body.textContent).not.toContain("`");

@@ -11,12 +11,12 @@ interface Props {
   onInstall: () => void;
 }
 
-/** Shown instead of the screens when `khairan` (and `steno`) is absent or too old. */
+/** Shown instead of the screens when `khairan` is absent or too old. */
 export function Notice({ kind, lang, onRetry, onInstall }: Props) {
   const title = kind === "missing" ? "Khairan est introuvable" : "Mettez Khairan à jour";
   const body =
     kind === "missing"
-      ? "Installez Khairan, puis ajoutez `~/.local/bin` à votre PATH et redémarrez CadencR."
+      ? "Installez Khairan 2.0 ou plus récent. S'il est déjà installé, cliquez sur « Rendre disponible » dans ses Réglages → Agent IA et vérifiez que `~/.local/bin` est dans votre PATH. Redémarrez ensuite CadencR."
       : "Cet onglet a besoin d'une version plus récente de Khairan.";
   return (
     <div role="alert" className="flex flex-col items-start gap-3 p-4">
